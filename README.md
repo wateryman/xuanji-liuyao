@@ -4,7 +4,7 @@
 
 - 前端：React 18 + Vite + TypeScript，three.js 摇钱场景，Canvas 水波、香烟与夜空，Web Audio 合成古琴、磬与环境音
 - 排盘：lunar-javascript 推四柱、节气、月相；纳甲、六亲、六神、世应、伏神、神煞、旬空
-- 解卦：`server/` 下的零依赖 Node 后端，兼容 OpenAI 格式接口（默认 DeepSeek，也可接混元、通义）
+- 解卦：`server/` 下的零依赖 Node 后端，默认接阿里云百炼 · 通义千问（也兼容 DeepSeek 等 OpenAI 格式接口）
 
 ## 本地运行
 
@@ -13,7 +13,7 @@ npm install
 npm run dev            # 前端 http://localhost:5173
 
 # 解卦后端（可选）
-cp server/.env.example server/.env   # 填入 LLM_API_KEY
+cp server/.env.example server/.env   # 填入百炼 API Key（LLM_API_KEY）
 npm run server         # http://127.0.0.1:9000，dev 服务器已代理 /api
 ```
 

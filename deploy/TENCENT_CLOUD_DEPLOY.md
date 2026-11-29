@@ -79,7 +79,7 @@ tcb hosting deploy ./dist -e <你的环境ID>
 
 ### 1. 准备密钥
 复制 `server/.env.example` 为 `server/.env`，填写：
-- `LLM_API_KEY`：大模型密钥（推荐 DeepSeek，国内直连、价格低；也可换腾讯混元、通义千问等任何兼容 OpenAI 格式的服务，改 `LLM_BASE_URL` 与 `LLM_MODEL` 即可）
+- `LLM_API_KEY`：阿里云百炼（通义千问）的 API Key，在 https://bailian.console.aliyun.com 创建。默认模型 `qwen-plus`；也可换 DeepSeek 等任何兼容 OpenAI 格式的服务，改 `LLM_BASE_URL` 与 `LLM_MODEL` 即可
 - `ALLOW_ORIGIN`：前端域名（前后端同域可保持 `*`）
 - `RATE_LIMIT_PER_HOUR`：每个 IP 每小时可解卦次数，防止被刷光额度
 

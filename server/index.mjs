@@ -1,7 +1,7 @@
 /**
  * 玄机六爻 · AI 解卦后端
  * - 零依赖，Node ≥ 18（使用内置 fetch）
- * - 兼容任意 OpenAI 格式的 /chat/completions 接口（DeepSeek、腾讯混元、通义千问、GPT 等）
+ * - 默认接阿里云百炼 · 通义千问（OpenAI 兼容模式），也兼容 DeepSeek 等任意 OpenAI 格式接口
  * - 流式返回纯文本，前端边收边显示
  * - 可直接部署为腾讯云 SCF「Web 函数」（见 scf_bootstrap），或在云服务器上 node index.mjs
  *
@@ -25,9 +25,10 @@ if (fs.existsSync(envFile)) {
 }
 
 const PORT = Number(process.env.PORT || 9000);
-const BASE_URL = (process.env.LLM_BASE_URL || 'https://api.deepseek.com/v1').replace(/\/+$/, '');
-const API_KEY = process.env.LLM_API_KEY || '';
-const MODEL = process.env.LLM_MODEL || 'deepseek-chat';
+const BASE_URL = (process.env.LLM_BASE_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1').replace(/\/+$/, '');
+const API_KEY = process.env.LLM_API_KEY || process.env.DASHSCOPE_API_KEY || '';
+const IS_DASHSCOPE = BASE_URL.includes('dashscope');
+const MODEL = process.env.LLM_MODEL || 'qwen-plus';
 const ALLOW_ORIGIN = process.env.ALLOW_ORIGIN || '*';
 const RATE_LIMIT = Number(process.env.RATE_LIMIT_PER_HOUR || 20);
 const MAX_BODY = 32 * 1024;
@@ -80,7 +81,7 @@ function readBody(req) {
 const clip = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 
 async function handleJiegua(req, res) {
-  if (!API_KEY) return sendJson(res, 503, { error: '解卦服务尚未配置大模型密钥（LLM_API_KEY）。' });
+  if (!API_KEY) return sendJson(res, 503, { error: '解卦服务尚未配置通义千问密钥（LLM_API_KEY）。' });
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (!allow(ip)) return sendJson(res, 429, { error: '解卦过于频繁，请稍后再来。一事一占，静心为上。' });
@@ -119,6 +120,8 @@ async function handleJiegua(req, res) {
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: userPrompt },
         ],
+        // 通义千问 Qwen3 系列：关闭思考模式，直接输出正文，首字更快
+        ...(IS_DASHSCOPE ? { enable_thinking: false } : {}),
       }),
       signal: ac.signal,
     });
@@ -130,7 +133,12 @@ async function handleJiegua(req, res) {
   if (!upstream.ok || !upstream.body) {
     const text = await upstream.text().catch(() => '');
     console.error('[jiegua] upstream error', upstream.status, text.slice(0, 500));
-    const msg = upstream.status === 401 ? '大模型密钥无效，请检查 LLM_API_KEY。' : `大模型服务返回错误（${upstream.status}）。`;
+    const msg =
+      upstream.status === 401
+        ? '大模型密钥无效，请检查 LLM_API_KEY。'
+        : upstream.status === 429
+          ? '大模型调用过于频繁或额度不足，请稍后再试。'
+          : `大模型服务返回错误（${upstream.status}）。`;
     return sendJson(res, 502, { error: msg });
   }
 
