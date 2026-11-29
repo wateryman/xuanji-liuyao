@@ -1,0 +1,4 @@
+#!/bin/bash
+# 腾讯云 SCF「Web 函数」启动文件：函数需监听 9000 端口
+export PORT=9000
+/var/lang/node18/bin/node index.mjs

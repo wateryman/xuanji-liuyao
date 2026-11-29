@@ -1,0 +1,11 @@
+{
+  "name": "xuanji-jiegua-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "玄机六爻 · AI 解卦后端（零依赖，兼容 OpenAI 格式接口）",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node index.mjs"
+  }
+}

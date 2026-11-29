@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+server/.env
+*.tsbuildinfo
+# 个人卦图与参考截图，不上传
+result/
+figure/
